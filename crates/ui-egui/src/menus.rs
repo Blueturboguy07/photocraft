@@ -44,6 +44,11 @@ use state::{checked, translated_menu_label};
 /// (`distort_ui::modal_workspace`) block menu commands entirely, and a pending crop blocks the
 /// commands Photoshop greys during one (`crop_ui::blocks`).
 pub(crate) fn modal_allows(app: &PhotocraftApp, id: &str) -> bool {
+    // The page "Report a Bug" covers the app like a dialog. Only Quit runs beneath it.
+    #[cfg(not(target_arch = "wasm32"))]
+    if craft_publik::report::is_open() {
+        return id == "file.exit";
+    }
     if app.camera_raw.is_some() || app.smart_svg.modal_open() || crate::distort_ui::modal_workspace(app).is_some() || crate::crop_ui::blocks(app, id) {
         return false;
     }

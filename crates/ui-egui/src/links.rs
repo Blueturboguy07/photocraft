@@ -11,6 +11,7 @@ pub const APP_PAGE: &str = "https://publikhq.com/photocraft";
 /// The start screen's Learn link: PhotoCraft's publik page (publik has no tutorials page).
 pub const TUTORIALS: &str = APP_PAGE;
 pub const GITHUB: &str = "https://github.com/Blueturboguy07/photocraft";
+/// Help › Report a Bug on the web build. The desktop app opens its own page (`menus::invoke`).
 pub const ISSUES: &str = "https://github.com/Blueturboguy07/photocraft/issues";
 
 /// Help-menu link commands: (id, url). Labels live in `menus::UI_COMMANDS`.
@@ -81,7 +82,7 @@ mod tests {
         let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
         let ctx = egui::Context::default();
         // Every Help-menu link id reaches the service with its URL.
-        for (id, url) in COMMANDS {
+        for (id, url) in COMMANDS.iter().filter(|c| c.0 != "help.reportIssue") {
             crate::menus::invoke(&mut app, &ctx, id, json!({})).unwrap();
             assert_eq!(opened.lock().unwrap().last().map(String::as_str), Some(*url), "{id}");
         }

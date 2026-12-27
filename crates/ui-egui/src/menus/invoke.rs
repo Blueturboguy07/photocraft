@@ -107,7 +107,13 @@ fn invoke_early_commands(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str,
     if let Some(result) = crate::panel_docking::command(app, id, params) {
         return Some(result);
     }
-    // Help › website, GitHub, Report an Issue.
+    // Help › Report a Bug: publik's page, drawn over the app. The web build keeps the link below.
+    #[cfg(not(target_arch = "wasm32"))]
+    if id == "help.reportIssue" {
+        craft_publik::report::open();
+        return Some(Ok(Value::Null));
+    }
+    // Help › website, GitHub.
     if let Some(url) = crate::links::url_for(id) {
         return Some(Ok(crate::links::open(app, ctx, url)));
     }
