@@ -91,6 +91,9 @@ pub fn intercept(app: &mut PhotocraftApp, id: &str, params: &Value) -> bool {
             app.ui.status_error = true;
         }
     }
+    // Quitting while the page "Report a Bug" is open: the question must be seen. Its text stays.
+    #[cfg(not(target_arch = "wasm32"))]
+    craft_publik::report::close();
     true
 }
 

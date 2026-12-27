@@ -680,11 +680,31 @@ impl NativeMenu {
                         raw.events.insert(at, press);
                     }
                 }
-                Event::Click(id) => self.clicks.push(id),
+                Event::Click(id) => match report_key(&id) {
+                    Some(key) => raw.events.push(egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND }),
+                    None => self.clicks.push(id),
+                },
             }
             self.dirty = true;
         }
     }
+}
+
+/// While the page "Report a Bug" is open, Edit › Cut, Copy, Paste and Select › All are for its
+/// text: a click is the key press of the row, which a text field knows.
+fn report_key(id: &str) -> Option<Key> {
+    #[cfg(not(target_arch = "wasm32"))]
+    if craft_publik::report::is_open() {
+        return match id {
+            "edit.cut" => Some(Key::X),
+            "edit.copy" => Some(Key::C),
+            "edit.paste" => Some(Key::V),
+            "select.all" => Some(Key::A),
+            _ => None,
+        };
+    }
+    let _ = id;
+    None
 }
 
 /// Run the native menu clicks that arrived since the last frame, like in-window menu clicks.
@@ -719,7 +739,7 @@ pub fn sync(app: &mut PhotocraftApp, ctx: &egui::Context) {
     let lang = crate::i18n::current();
     let mut items = crate::menus::menu_items(app);
     for it in &mut items {
-        it.enabled &= crate::menus::modal_allows(app, &it.id);
+        it.enabled = report_key(&it.id).is_some() || (it.enabled && crate::menus::modal_allows(app, &it.id));
     }
     let layout = photocraft_layout(&items, lang, &app.session.prefs().interface.language);
     let Some(menu) = app.services.native_menu.as_mut() else { return };
@@ -761,6 +781,9 @@ pub(crate) fn state_hash(app: &PhotocraftApp, input: Option<u64>) -> u64 {
     let ui = &app.ui;
     (&ui.recent_files, &ui.workspace, ui.palette_open, ui.transform.is_some(), ui.text_edit.is_some(), ui.dialogs.len()).hash(&mut h);
     (app.discard.is_some(), app.camera_raw.is_some(), crate::distort_ui::modal_workspace(app)).hash(&mut h);
+    // The page "Report a Bug" greys every row but Quit and the text rows (`modal_allows`, `report_key`).
+    #[cfg(not(target_arch = "wasm32"))]
+    craft_publik::report::is_open().hash(&mut h);
     // Edit / Clear Selected Guides are enabled only while a guide is selected.
     crate::guide_select::selected(app).hash(&mut h);
     serde_json::to_string(&(&ui.panels, &ui.extras, &ui.view, ui.theme, ui.tool)).unwrap_or_default().hash(&mut h);

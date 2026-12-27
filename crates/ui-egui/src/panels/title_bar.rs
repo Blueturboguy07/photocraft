@@ -93,7 +93,8 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                     // A narrow bar drops what is also in a menu, the theme toggle first
                     // (Preferences), then search (Edit › Search), and narrows the switcher
                     // (Window › Workspace) before anything runs over.
-                    let room = ui.available_width();
+                    // "Report a Bug" is always there: a person who found a bug must see it.
+                    let room = ui.available_width() - if REPORT_BUTTON { REPORT_SLOT } else { 0.0 };
                     let icons_shown: u8 = if room >= WORKSPACE_MIN + 2.0 * ICON_SLOT {
                         2
                     } else if room >= WORKSPACE_MIN + ICON_SLOT {
@@ -106,6 +107,8 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
                         app.ui.workspace = ws;
                         crate::menus::apply_workspace(app);
                     }
+                    #[cfg(not(target_arch = "wasm32"))]
+                    craft_publik::report::button(ui, (full.height() - 4.0).min(REPORT_SLOT - 6.0));
                     if icons_shown >= 1
                         && icons::button(ui, "search", 28.0, app.ui.palette_open, &crate::shortcuts::tip_label(app, "Search commands", "edit.search")).clicked()
                     {
@@ -199,6 +202,10 @@ const TITLE_GAP: f32 = 16.0;
 const WORKSPACE_MIN: f32 = 90.0;
 
 const ICON_SLOT: f32 = 34.0;
+
+/// The round "Report a Bug" button with its spacing. The web build has no publik module.
+const REPORT_SLOT: f32 = 38.0;
+const REPORT_BUTTON: bool = !cfg!(target_arch = "wasm32");
 
 /// Left edge for a title `width` wide: centred on `center` when it fits in the free gap from
 /// `left` to `right` (the menus' and the controls' facing edges, whichever side each is on),

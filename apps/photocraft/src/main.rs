@@ -95,7 +95,8 @@ impl eframe::App for App {
         eframe::App::on_exit(&mut self.0);
     }
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
-        eframe::App::logic(&mut self.0, ctx, frame);
+        // PhotoCraft reads its shortcuts here: the page "Report a Bug" keeps its keys to itself.
+        craft_publik::report::behind(ctx, || eframe::App::logic(&mut self.0, ctx, frame));
     }
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         eframe::App::raw_input_hook(&mut self.0, ctx, raw_input);

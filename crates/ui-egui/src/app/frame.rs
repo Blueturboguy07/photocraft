@@ -295,6 +295,15 @@ impl PhotocraftApp {
         }
         // Home is only the menu bar and the Home content; the saved panel prefs are untouched.
         let home = self.home_screen_up();
+        // For the lines "Also sent" of a bug report: the page, and the error in the status bar.
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let page = if self.camera_raw.is_some() { "Camera Raw" } else { "Editor" };
+            craft_publik::report::page(if home { "Home" } else { page });
+            if self.ui.status_error {
+                craft_publik::report::message(&self.ui.status);
+            }
+        }
         if ((chrome && self.ui.panels.options_bar) || tabbed_in) && !home {
             panels::options_bar(self, ui);
         }
